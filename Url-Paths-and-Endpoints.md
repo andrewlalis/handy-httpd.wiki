@@ -9,11 +9,11 @@ import std.stdio;
 
 void main() {
 	auto handler = new PathDelegatingHandler()
-		.addPath("/home", simpleHandler(request => okResponse()))
-		.addPath("/users", simpleHandler(request => okResponse()))
-		.addPath("/users/{id}", simpleHandler((request) {
+		.addPath("/home", simpleHandler((ref request, ref response) {response.okResponse();})))
+		.addPath("/users", simpleHandler((ref request, ref response) {response.okResponse();})))
+		.addPath("/users/{id}", simpleHandler((ref request, ref response) {
 			writefln!"User %s sent a request!"(request.pathParams["id"]);
-			return okResponse();
+			response.okResponse();
 		}))
 		.addPath("/files/**", new FileResolvingHandler("static-files"));
 
@@ -60,8 +60,8 @@ import std.conv;
 import std.string;
 
 auto handler = new PathDelegatingHandler()
-	.addPath("/users/{id}", simpleHandler((request) {
+	.addPath("/users/{id}", simpleHandler((ref request, ref response) {
 		ulong userId = request.pathParams["id"].to!ulong;
-		return okResponse().setBody(format!"Hello, %d"(userId));
+		response.writeBody(format!"Hello, %d"(userId));
 	}));
 ```
